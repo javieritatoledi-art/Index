@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>xPlay - Streaming</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #0f0f1a;
+  --card: #13131f;
+  --accent: #e50914;
+  --accent2: #ff6b35;
+  --text: #f0f0f0;
+  --muted: #888;
+  --border: #ffffff10;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;overflow-x:hidden;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:16px 40px;display:flex;align-items:center;gap:32px;background:linear-gradient(to bottom,#000000cc,transparent);transition:background .3s;}
+nav.scrolled{background:#000000ee;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--accent);letter-spacing:3px;text-decoration:none;flex-shrink:0;}
+.logo span{color:var(--text);}
+.nav-links{display:flex;gap:24px;list-style:none;}
+.nav-links a{color:#ccc;text-decoration:none;font-size:14px;font-weight:500;transition:color .2s;}
+.nav-links a:hover{color:#fff;}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:16px;}
+.search-box{display:flex;align-items:center;background:#ffffff15;border:1px solid #ffffff20;border-radius:6px;padding:6px 12px;gap:8px;}
+.search-box input{background:none;border:none;color:#fff;outline:none;font-size:13px;width:160px;font-family:'Outfit',sans-serif;}
+.search-box svg{width:15px;height:15px;fill:#888;}
+.btn-profile{display:flex;align-items:center;gap:8px;cursor:pointer;position:relative;}
+.profile-avatar{width:36px;height:36px;border-radius:6px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+.profile-dropdown{position:absolute;top:100%;right:0;margin-top:8px;background:#1a1a2e;border:1px solid var(--border);border-radius:8px;padding:8px;min-width:180px;display:none;flex-direction:column;gap:4px;}
+.btn-profile:hover .profile-dropdown{display:flex;}
+.profile-dropdown a{color:#ccc;text-decoration:none;padding:8px 12px;border-radius:6px;font-size:13px;display:flex;align-items:center;gap:8px;transition:background .2s;}
+.profile-dropdown a:hover{background:#ffffff10;color:#fff;}
+.profile-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);margin-bottom:4px;}
+.profile-item .mini-avatar{width:28px;height:28px;border-radius:5px;background:linear-gradient(135deg,#7c3aed,#db2777);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.add-profile{color:var(--accent)!important;}
+
+/* HERO */
+#hero{position:relative;height:85vh;min-height:500px;display:flex;align-items:flex-end;padding:60px 40px;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#1a0a2e 0%,#0a0a0f 50%,#1a0505 100%);}
+.hero-bg-overlay{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 0%,transparent 50%);}
+.hero-particles{position:absolute;inset:0;overflow:hidden;}
+.particle{position:absolute;border-radius:50%;animation:float 8s infinite ease-in-out;}
+@keyframes float{0%,100%{transform:translateY(0) scale(1);opacity:.3;}50%{transform:translateY(-40px) scale(1.2);opacity:.6;}}
+.hero-content{position:relative;z-index:2;max-width:600px;}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;padding:4px 12px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:16px;}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,7vw,90px);line-height:.95;letter-spacing:2px;margin-bottom:12px;}
+.hero-title span{color:var(--accent);}
+.hero-meta{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:13px;color:var(--muted);}
+.hero-meta .rating{color:#f5c518;font-weight:700;}
+.hero-meta .year{color:#888;}
+.hero-desc{font-size:15px;color:#bbb;line-height:1.6;margin-bottom:28px;max-width:480px;}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:6px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;cursor:pointer;border:none;text-decoration:none;transition:all .2s;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#c40812;transform:translateY(-1px);}
+.btn-secondary{background:#ffffff20;color:#fff;border:1px solid #ffffff30;backdrop-filter:blur(10px);}
+.btn-secondary:hover{background:#ffffff30;}
+.hero-movie-card{position:absolute;right:60px;bottom:80px;z-index:2;width:200px;display:none;}
+@media(min-width:1100px){.hero-movie-card{display:block;}}
+.hero-movie-card img{width:100%;border-radius:12px;box-shadow:0 20px 60px #00000080;}
+
+/* SECTIONS */
+.section{padding:40px 40px 20px;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;}
+.section-title span{color:var(--accent);}
+.see-all{color:var(--accent);font-size:13px;text-decoration:none;font-weight:500;}
+.see-all:hover{text-decoration:underline;}
+
+/* SLIDER */
+.slider-wrapper{position:relative;}
+.slider{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:none;}
+.slider::-webkit-scrollbar{display:none;}
+.slider-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:10;width:40px;height:60px;background:#000000cc;border:1px solid #ffffff20;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;transition:all .2s;backdrop-filter:blur(10px);}
+.slider-arrow:hover{background:#000000ee;border-color:#ffffff40;}
+.slider-arrow.left{left:-20px;}
+.slider-arrow.right{right:-20px;}
+
+/* MOVIE CARD */
+.movie-card{flex-shrink:0;width:160px;scroll-snap-align:start;cursor:pointer;position:relative;border-radius:8px;overflow:hidden;transition:transform .3s;background:var(--card);}
+.movie-card:hover{transform:scale(1.05);z-index:5;}
+.movie-card:hover .card-overlay{opacity:1;}
+.movie-poster{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:linear-gradient(135deg,#1a1a2e,#2d1b4e);}
+.movie-poster-placeholder{width:100%;aspect-ratio:2/3;background:linear-gradient(135deg,#1a1a2e,#16213e);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+.movie-poster-placeholder svg{width:32px;height:32px;fill:#333;}
+.card-overlay{position:absolute;inset:0;background:linear-gradient(to top,#000000ee 0%,transparent 40%);opacity:0;transition:opacity .3s;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;}
+.card-title{font-size:12px;font-weight:600;line-height:1.3;}
+.card-meta{font-size:10px;color:#888;margin-top:2px;}
+.card-play{display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:var(--accent);border-radius:50%;margin-bottom:6px;font-size:12px;}
+.card-rating{position:absolute;top:8px;right:8px;background:#00000099;padding:2px 6px;border-radius:4px;font-size:10px;color:#f5c518;font-weight:700;backdrop-filter:blur(4px);}
+
+/* FEATURED ROW (landscape) */
+.featured-card{flex-shrink:0;width:280px;scroll-snap-align:start;cursor:pointer;border-radius:10px;overflow:hidden;position:relative;background:var(--card);}
+.featured-card:hover{transform:scale(1.03);}
+.featured-card:hover .card-overlay{opacity:1;}
+.featured-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:linear-gradient(135deg,#1a1a2e,#16213e);}
+.featured-thumb-placeholder{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#1a1a2e,#16213e);display:flex;align-items:center;justify-content:center;}
+
+/* CATEGORIES */
+.categories{display:flex;gap:10px;flex-wrap:wrap;padding:0 40px 30px;}
+.cat-chip{padding:7px 18px;border-radius:20px;border:1px solid #ffffff20;color:#ccc;font-size:13px;cursor:pointer;transition:all .2s;background:#ffffff08;}
+.cat-chip:hover,.cat-chip.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* MODAL PLAYER */
+.modal-overlay{position:fixed;inset:0;z-index:9999;background:#000000cc;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#0f0f1a;border-radius:16px;width:90%;max-width:920px;max-height:90vh;overflow-y:auto;border:1px solid #ffffff10;}
+.modal-video{width:100%;aspect-ratio:16/9;background:#000;border-radius:16px 16px 0 0;overflow:hidden;}
+.modal-video video{width:100%;height:100%;}
+.modal-video-placeholder{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#0a0a1a,#1a0a2e);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
+.modal-info{padding:28px;}
+.modal-close{position:absolute;top:16px;right:16px;background:#ffffff20;border:none;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;}
+.modal-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.badge{padding:3px 10px;border-radius:4px;font-size:11px;font-weight:600;}
+.badge-year{background:#ffffff15;color:#ccc;}
+.badge-genre{background:#7c3aed20;color:#a78bfa;border:1px solid #7c3aed40;}
+.badge-rating{background:#f5c51820;color:#f5c518;border:1px solid #f5c51840;}
+.modal-desc{color:#aaa;line-height:1.6;font-size:14px;margin-bottom:20px;}
+.modal-cast{font-size:13px;color:#666;margin-bottom:20px;}
+.modal-cast span{color:#aaa;}
+.modal-actions{display:flex;gap:12px;}
+
+/* PROFILES SELECTOR */
+.profiles-screen{position:fixed;inset:0;z-index:9998;background:#0a0a0f;display:none;flex-direction:column;align-items:center;justify-content:center;gap:40px;}
+.profiles-screen.open{display:flex;}
+.profiles-title{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:2px;color:#fff;}
+.profiles-grid{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;}
+.profile-item-big{display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;padding:16px;border-radius:12px;transition:background .2s;}
+.profile-item-big:hover{background:#ffffff08;}
+.profile-item-big:hover .profile-icon-big{border-color:#fff;}
+.profile-icon-big{width:88px;height:88px;border-radius:10px;background:linear-gradient(135deg,var(--c1),var(--c2));display:flex;align-items:center;justify-content:center;font-size:32px;border:3px solid transparent;transition:border-color .2s;font-family:'Bebas Neue',sans-serif;}
+.profile-name-big{color:#ccc;font-size:14px;font-weight:500;}
+.profile-add{--c1:#1a1a2e;--c2:#1a1a2e;}
+.profile-add .profile-icon-big{border:3px dashed #555;}
+
+/* LOGIN */
+.login-screen{position:fixed;inset:0;z-index:9997;background:#0a0a0f;display:flex;align-items:center;justify-content:center;}
+.login-box{background:#141420;border:1px solid #ffffff10;border-radius:16px;padding:48px;width:100%;max-width:400px;}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--accent);letter-spacing:3px;text-align:center;margin-bottom:8px;}
+.login-subtitle{text-align:center;color:var(--muted);font-size:14px;margin-bottom:32px;}
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-size:13px;color:#888;margin-bottom:6px;font-weight:500;}
+.form-group input{width:100%;background:#0a0a15;border:1px solid #ffffff15;border-radius:8px;padding:12px 16px;color:#fff;font-family:'Outfit',sans-serif;font-size:14px;outline:none;transition:border .2s;}
+.form-group input:focus{border-color:var(--accent);}
+.btn-login{width:100%;padding:14px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;margin-top:8px;transition:background .2s;}
+.btn-login:hover{background:#c40812;}
+.login-footer{text-align:center;color:#555;font-size:13px;margin-top:20px;}
+.login-footer a{color:var(--accent);text-decoration:none;}
+.login-error{color:var(--accent);font-size:13px;text-align:center;margin-top:8px;display:none;}
+
+/* FOOTER */
+footer{padding:40px;border-top:1px solid var(--border);color:#444;font-size:13px;text-align:center;}
+footer strong{color:var(--accent);}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-state svg{width:60px;height:60px;fill:#222;margin-bottom:16px;}
+.empty-state p{font-size:14px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1a2e;border:1px solid var(--accent);border-radius:10px;padding:14px 20px;color:#fff;font-size:14px;z-index:99999;transform:translateY(100px);opacity:0;transition:all .3s;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+@media(max-width:768px){
+  nav{padding:12px 20px;}
+  #hero{padding:40px 20px;height:70vh;}
+  .section{padding:24px 20px 12px;}
+  .categories{padding:0 20px 20px;}
+  .hero-title{font-size:40px;}
+  .nav-links{display:none;}
+  .search-box{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">X<span style="color:#fff">PLAY</span></div>
+    <div class="login-subtitle">Inicia sesión para continuar</div>
+    <div class="form-group">
+      <label>Correo electrónico</label>
+      <input type="email" id="loginEmail" placeholder="tu@email.com">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" placeholder="••••••••">
+    </div>
+    <div id="loginError" class="login-error">Credenciales incorrectas. Inténtalo de nuevo.</div>
+    <button class="btn-login" onclick="doLogin()">Iniciar sesión</button>
+    <div class="login-footer">¿No tienes cuenta? <a href="#">Contáctanos</a></div>
+  </div>
+</div>
+
+<!-- PROFILES SELECTOR -->
+<div class="profiles-screen" id="profilesScreen">
+  <div class="profiles-title">¿Quién está viendo?</div>
+  <div class="profiles-grid" id="profilesGrid">
+    <!-- Profiles inserted by JS -->
+  </div>
+  <a href="admin.html" style="color:#666;font-size:13px;text-decoration:none;">⚙ Administrar perfiles</a>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav" style="display:none;">
+  <a href="#" class="logo">X<span>PLAY</span></a>
+  <ul class="nav-links">
+    <li><a href="#">Inicio</a></li>
+    <li><a href="#">Películas</a></li>
+    <li><a href="#">Series</a></li>
+    <li><a href="#">Mi Lista</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke="#888" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input type="text" id="searchInput" placeholder="Buscar..." oninput="filterMovies(this.value)">
+    </div>
+    <div class="btn-profile">
+      <div class="profile-avatar" id="activeProfileAvatar">U</div>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="#888"><path d="M6 9l6 6 6-6"/></svg>
+      <div class="profile-dropdown" id="profileDropdown">
+        <div class="profile-item">
+          <div class="mini-avatar" id="dropdownAvatar">U</div>
+          <span id="dropdownName" style="font-size:13px;">Usuario</span>
+        </div>
+        <a href="#" onclick="switchProfile()">⇄ Cambiar perfil</a>
+        <a href="admin.html">⚙ Admin Panel</a>
+        <a href="#" onclick="doLogout()" style="color:#e50914">⏻ Cerrar sesión</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main id="mainContent" style="display:none;">
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-bg-overlay"></div>
+    <div class="hero-particles" id="heroParticles"></div>
+    <div class="hero-content" id="heroContent">
+      <div class="hero-badge">▶ Destacado</div>
+      <h1 class="hero-title" id="heroTitle">Bienvenido a <span>xPlay</span></h1>
+      <div class="hero-meta">
+        <span class="rating" id="heroRating">★ —</span>
+        <span class="year" id="heroYear">—</span>
+        <span id="heroGenre">—</span>
+      </div>
+      <p class="hero-desc" id="heroDesc">Agrega películas desde el panel de administración para verlas aquí. Conecta con tu servidor y comienza a disfrutar.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="playHeroMovie()">▶ Reproducir</button>
+        <button class="btn btn-secondary" onclick="openHeroInfo()">ℹ Más info</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <div class="categories" id="categoriesBar">
+    <span class="cat-chip active" onclick="filterCategory('all',this)">Todos</span>
+    <span class="cat-chip" onclick="filterCategory('Acción',this)">Acción</span>
+    <span class="cat-chip" onclick="filterCategory('Drama',this)">Drama</span>
+    <span class="cat-chip" onclick="filterCategory('Comedia',this)">Comedia</span>
+    <span class="cat-chip" onclick="filterCategory('Terror',this)">Terror</span>
+    <span class="cat-chip" onclick="filterCategory('Ciencia ficción',this)">Sci-Fi</span>
+    <span class="cat-chip" onclick="filterCategory('Animación',this)">Animación</span>
+    <span class="cat-chip" onclick="filterCategory('Thriller',this)">Thriller</span>
+  </div>
+
+  <!-- RECENTLY ADDED -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-title">Recién <span>Agregadas</span></div>
+      <a href="#" class="see-all">Ver todo →</a>
+    </div>
+    <div class="slider-wrapper">
+      <div class="slider-arrow left" onclick="slideLeft('recentSlider')">‹</div>
+      <div class="slider" id="recentSlider"></div>
+      <div class="slider-arrow right" onclick="slideRight('recentSlider')">›</div>
+    </div>
+  </section>
+
+  <!-- ALL MOVIES -->
+  <section class="section" id="allMoviesSection">
+    <div class="section-header">
+      <div class="section-title">Todas las <span>Películas</span></div>
+    </div>
+    <div class="slider-wrapper">
+      <div class="slider-arrow left" onclick="slideLeft('allSlider')">‹</div>
+      <div class="slider" id="allSlider"></div>
+      <div class="slider-arrow right" onclick="slideRight('allSlider')">›</div>
+    </div>
+  </section>
+
+  <!-- FEATURED (landscape) -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-title"><span>Destacadas</span></div>
+    </div>
+    <div class="slider-wrapper">
+      <div class="slider-arrow left" onclick="slideLeft('featuredSlider')">‹</div>
+      <div class="slider" id="featuredSlider"></div>
+      <div class="slider-arrow right" onclick="slideRight('featuredSlider')">›</div>
+    </div>
+  </section>
+
+  <footer>
+    <strong>xPlay</strong> &copy; 2025 · Todos los derechos reservados
+  </footer>
+</main>
+
+<!-- MODAL PLAYER -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOuter(event)">
+  <div class="modal" id="movieModal">
+    <div style="position:relative;">
+      <div class="modal-video" id="modalVideo"></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-info">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Película</h2>
+      </div>
+      <div class="modal-badges" id="modalBadges"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <p class="modal-cast" id="modalCast"></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="modalPlayBtn" onclick="playInModal()">▶ Reproducir</button>
+        <button class="btn btn-secondary" onclick="closeModal()">✕ Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
+import { getFirestore, collection, getDocs, onSnapshot, orderBy, query } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBtBuJ_6uCP8H4p7dP5nTmbnG3-Ktmx7Xc",
+  authDomain: "xplay-f6ef7.firebaseapp.com",
+  projectId: "xplay-f6ef7",
+  storageBucket: "xplay-f6ef7.firebasestorage.app",
+  messagingSenderId: "618450591490",
+  appId: "1:618450591490:web:1fdc02c13e199ee455ec1b",
+  measurementId: "G-29WF80PX28"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const SERVER = 'http://142.132.152.157';
+const TMDB_TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIwYmU5MWZlYTc5OTY2NmE0ZTMxODI3Y2M0OTRmNTc5NyIsIm5iZiI6MTc3NTc3NTc1NC40OTQwMDAyLCJzdWIiOiI2OWQ4MzAwYTg3NGMyOTc2MGUwZGJjOTkiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.i0LY9yO_ZgAs92t18Ujdp2UqYBXIG6uoYkIiulGV93E';
+
+let allMovies = [];
+let filteredMovies = [];
+let currentMovie = null;
+let activeProfile = null;
+let currentCategory = 'all';
+
+// PROFILES
+const defaultProfiles = [
+  {id:'p1',name:'Principal',color1:'#e50914',color2:'#ff6b35'},
+  {id:'p2',name:'Familia',color1:'#7c3aed',color2:'#db2777'},
+];
+
+function getProfiles() {
+  const stored = localStorage.getItem('xplay_profiles');
+  return stored ? JSON.parse(stored) : defaultProfiles;
+}
+
+function renderProfiles() {
+  const grid = document.getElementById('profilesGrid');
+  const profiles = getProfiles();
+  grid.innerHTML = '';
+  profiles.forEach(p => {
+    grid.innerHTML += `
+      <div class="profile-item-big" onclick="selectProfile('${p.id}','${p.name}','${p.color1}','${p.color2}')">
+        <div class="profile-icon-big" style="--c1:${p.color1};--c2:${p.color2};">${p.name[0].toUpperCase()}</div>
+        <div class="profile-name-big">${p.name}</div>
+      </div>`;
+  });
+  if(profiles.length < 5) {
+    grid.innerHTML += `
+      <div class="profile-item-big profile-add" onclick="addProfile()">
+        <div class="profile-icon-big" style="--c1:#1a1a2e;--c2:#1a1a2e;border:3px dashed #555;">+</div>
+        <div class="profile-name-big" style="color:#555;">Agregar perfil</div>
+      </div>`;
+  }
+}
+
+window.selectProfile = (id, name, c1, c2) => {
+  activeProfile = {id, name, c1, c2};
+  document.getElementById('profilesScreen').classList.remove('open');
+  document.getElementById('activeProfileAvatar').textContent = name[0].toUpperCase();
+  document.getElementById('activeProfileAvatar').style.background = `linear-gradient(135deg,${c1},${c2})`;
+  document.getElementById('dropdownAvatar').textContent = name[0].toUpperCase();
+  document.getElementById('dropdownAvatar').style.background = `linear-gradient(135deg,${c1},${c2})`;
+  document.getElementById('dropdownName').textContent = name;
+  showMain();
+};
+
+window.switchProfile = () => {
+  document.getElementById('profilesScreen').classList.add('open');
+};
+
+window.addProfile = () => {
+  const name = prompt('Nombre del perfil (máx 5):');
+  if(!name) return;
+  const profiles = getProfiles();
+  if(profiles.length >= 5) { showToast('Máximo 5 perfiles por cuenta'); return; }
+  const colors = [['#0891b2','#06b6d4'],['#16a34a','#22c55e'],['#d97706','#f59e0b'],['#be185d','#ec4899']];
+  const c = colors[Math.floor(Math.random()*colors.length)];
+  profiles.push({id:'p'+Date.now(),name,color1:c[0],color2:c[1]});
+  localStorage.setItem('xplay_profiles', JSON.stringify(profiles));
+  renderProfiles();
+};
+
+// AUTH
+onAuthStateChanged(auth, user => {
+  if(user) {
+    document.getElementById('loginScreen').style.display = 'none';
+    renderProfiles();
+    document.getElementById('profilesScreen').classList.add('open');
+    loadMovies();
+  } else {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('profilesScreen').classList.remove('open');
+    document.getElementById('mainNav').style.display = 'none';
+    document.getElementById('mainContent').style.display = 'none';
+  }
+});
+
+window.doLogin = async () => {
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+  err.style.display = 'none';
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(e) {
+    err.style.display = 'block';
+  }
+};
+
+window.doLogout = async () => {
+  await signOut(auth);
+};
+
+function showMain() {
+  document.getElementById('mainNav').style.display = 'flex';
+  document.getElementById('mainContent').style.display = 'block';
+  createParticles();
+}
+
+// LOAD MOVIES from Firestore
+function loadMovies() {
+  const q = query(collection(db, 'movies'), orderBy('createdAt', 'desc'));
+  onSnapshot(q, snap => {
+    allMovies = snap.docs.map(d => ({id: d.id, ...d.data()}));
+    filteredMovies = [...allMovies];
+    renderAll();
+    updateHero();
+  }, err => {
+    // Firestore not set up yet, try server scan
+    loadMoviesFromServer();
+  });
+}
+
+async function loadMoviesFromServer() {
+  try {
+    const res = await fetch(`${SERVER}/api/movies.php`);
+    if(res.ok) {
+      allMovies = await res.json();
+      filteredMovies = [...allMovies];
+      renderAll();
+      updateHero();
+    }
+  } catch(e) {
+    allMovies = [];
+    filteredMovies = [];
+    renderAll();
+    updateHero();
+  }
+}
+
+// RENDER
+function renderAll() {
+  renderSlider('recentSlider', filteredMovies.slice(0,20), 'card');
+  renderSlider('allSlider', filteredMovies, 'card');
+  renderSlider('featuredSlider', filteredMovies.slice(0,10), 'featured');
+}
+
+function renderSlider(id, movies, type) {
+  const slider = document.getElementById(id);
+  if(!slider) return;
+  if(!movies.length) {
+    slider.innerHTML = `<div class="empty-state" style="min-width:300px;"><svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg><p>Aún no hay películas.<br>Agrégalas desde el panel de admin.</p></div>`;
+    return;
+  }
+  slider.innerHTML = movies.map(m => {
+    if(type === 'featured') {
+      return `<div class="featured-card" onclick="openMovie('${m.id}')">
+        ${m.poster ? `<img class="featured-thumb" src="https://image.tmdb.org/t/p/w500${m.poster}" alt="${m.title}" loading="lazy">` : 
+        `<div class="featured-thumb-placeholder"><svg viewBox="0 0 24 24" width="28" fill="#333"><path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg></div>`}
+        <div class="card-overlay">
+          <div class="card-play">▶</div>
+          <div class="card-title">${m.title}</div>
+          <div class="card-meta">${m.year||''} ${m.genre||''}</div>
+        </div>
+        ${m.rating ? `<div class="card-rating">★ ${parseFloat(m.rating).toFixed(1)}</div>` : ''}
+      </div>`;
+    }
+    return `<div class="movie-card" onclick="openMovie('${m.id}')">
+      ${m.poster ? `<img class="movie-poster" src="https://image.tmdb.org/t/p/w342${m.poster}" alt="${m.title}" loading="lazy">` :
+      `<div class="movie-poster-placeholder"><svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg></div>`}
+      <div class="card-overlay">
+        <div class="card-play">▶</div>
+        <div class="card-title">${m.title}</div>
+        <div class="card-meta">${m.year||''}</div>
+      </div>
+      ${m.rating ? `<div class="card-rating">★ ${parseFloat(m.rating).toFixed(1)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function updateHero() {
+  if(!allMovies.length) return;
+  const m = allMovies[0];
+  document.getElementById('heroTitle').innerHTML = m.title || 'Bienvenido a <span>xPlay</span>';
+  document.getElementById('heroDesc').textContent = m.overview || 'Disfruta del mejor contenido.';
+  document.getElementById('heroRating').textContent = m.rating ? `★ ${parseFloat(m.rating).toFixed(1)}` : '★ —';
+  document.getElementById('heroYear').textContent = m.year || '—';
+  document.getElementById('heroGenre').textContent = m.genre || '—';
+  currentMovie = m;
+  if(m.backdrop) {
+    document.querySelector('.hero-bg').style.background = `url(https://image.tmdb.org/t/p/original${m.backdrop}) center/cover no-repeat, linear-gradient(135deg,#1a0a2e,#0a0a0f)`;
+  }
+}
+
+// OPEN MOVIE MODAL
+window.openMovie = (id) => {
+  const m = allMovies.find(x => x.id === id);
+  if(!m) return;
+  currentMovie = m;
+  document.getElementById('modalTitle').textContent = m.title;
+  document.getElementById('modalDesc').textContent = m.overview || '';
+  document.getElementById('modalCast').innerHTML = m.cast ? `<span>Reparto:</span> ${m.cast}` : '';
+  document.getElementById('modalBadges').innerHTML = `
+    ${m.year ? `<span class="badge badge-year">${m.year}</span>` : ''}
+    ${m.genre ? `<span class="badge badge-genre">${m.genre}</span>` : ''}
+    ${m.rating ? `<span class="badge badge-rating">★ ${parseFloat(m.rating).toFixed(1)}</span>` : ''}
+    ${m.runtime ? `<span class="badge badge-year">⏱ ${m.runtime} min</span>` : ''}
+  `;
+  const videoContainer = document.getElementById('modalVideo');
+  if(m.videoUrl) {
+    videoContainer.innerHTML = `<video controls poster="${m.backdrop ? 'https://image.tmdb.org/t/p/w780'+m.backdrop : ''}"><source src="${m.videoUrl}" type="video/mp4">Tu navegador no soporta video HTML5.</video>`;
+  } else {
+    videoContainer.innerHTML = `<div class="modal-video-placeholder"><svg viewBox="0 0 24 24" width="48" fill="#333"><path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg><p style="color:#555;font-size:13px;margin-top:8px;">No hay video disponible</p></div>`;
+  }
+  document.getElementById('modalOverlay').classList.add('open');
+};
+
+window.playHeroMovie = () => { if(currentMovie) openMovie(currentMovie.id); };
+window.openHeroInfo = () => { if(currentMovie) openMovie(currentMovie.id); };
+window.playInModal = () => {
+  const vid = document.querySelector('#modalVideo video');
+  if(vid) vid.play();
+};
+window.closeModal = () => {
+  document.getElementById('modalOverlay').classList.remove('open');
+  const vid = document.querySelector('#modalVideo video');
+  if(vid) vid.pause();
+};
+window.closeModalOuter = (e) => { if(e.target === document.getElementById('modalOverlay')) closeModal(); };
+
+// FILTER
+window.filterMovies = (q) => {
+  const cat = currentCategory;
+  filteredMovies = allMovies.filter(m => {
+    const matchQ = !q || m.title.toLowerCase().includes(q.toLowerCase());
+    const matchCat = cat === 'all' || (m.genre && m.genre.toLowerCase().includes(cat.toLowerCase()));
+    return matchQ && matchCat;
+  });
+  renderAll();
+};
+
+window.filterCategory = (cat, el) => {
+  currentCategory = cat;
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  filterMovies(document.getElementById('searchInput').value);
+};
+
+// SLIDER ARROWS
+window.slideLeft = (id) => { document.getElementById(id).scrollBy({left:-320,behavior:'smooth'}); };
+window.slideRight = (id) => { document.getElementById(id).scrollBy({left:320,behavior:'smooth'}); };
+
+// PARTICLES
+function createParticles() {
+  const c = document.getElementById('heroParticles');
+  c.innerHTML = '';
+  for(let i=0;i<12;i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random()*4+2;
+    p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;background:${Math.random()>.5?'#e50914':'#ff6b35'};animation-delay:${Math.random()*8}s;animation-duration:${6+Math.random()*6}s;`;
+    c.appendChild(p);
+  }
+}
+
+// NAV scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// TOAST
+window.showToast = (msg) => {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+};
+</script>
+</body>
+</html>
